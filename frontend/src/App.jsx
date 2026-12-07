@@ -6,7 +6,7 @@ import AgentPanel from './AgentPanel.jsx';
 /* ================================
    CONFIG
 ================================ */
-const API_BASE = 'https://smart-hire-ai-portal-2-52o9.onrender.com/api/health';
+const API_BASE = 'https://smart-hire-ai-portal-2-52o9.onrender.com/api';
 /* ================================
    RESILIENT FETCH
 ================================ */
