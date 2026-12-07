@@ -1,0 +1,72 @@
+/* AI Screening Agent panel — uses the app's existing CSS variables */
+.agent-btn {
+    padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(244,114,182,0.15));
+    border: 1px solid var(--border-bright); color: var(--accent);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    transition: all 0.2s;
+}
+.agent-btn:hover { border-color: var(--accent); background: rgba(56,189,248,0.18); }
+
+.agent-goal-input {
+    width: 100%; min-height: 70px; resize: vertical;
+    background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border-bright); border-radius: 12px;
+    padding: 12px 14px; font-family: inherit; font-size: 14px;
+}
+.agent-goal-input:focus { outline: none; border-color: var(--accent); }
+.agent-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.agent-chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text-muted); border-radius: 999px; padding: 6px 12px;
+    font-size: 12px; cursor: pointer; font-family: inherit;
+}
+.agent-chip:hover { color: var(--accent); border-color: var(--accent); }
+
+.agent-run-btn, .agent-apply-btn {
+    width: 100%; padding: 13px; border: none; border-radius: 12px; cursor: pointer;
+    background: var(--accent); color: #031018; font-weight: 700; font-size: 14px;
+    font-family: inherit; transition: opacity 0.2s;
+}
+.agent-run-btn:disabled, .agent-apply-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.agent-discard-btn {
+    background: none; border: none; color: var(--text-muted); cursor: pointer;
+    font-family: inherit; font-size: 13px; padding: 10px; width: 100%;
+}
+
+.agent-thinking { text-align: center; padding: 28px 0; color: var(--text-muted); font-size: 14px; }
+.agent-error {
+    background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.35);
+    color: #fda4af; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 12px;
+}
+.agent-summary {
+    background: var(--surface2); border: 1px solid var(--border-bright);
+    border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.55;
+    white-space: pre-wrap; margin-bottom: 14px;
+}
+.agent-trace { margin-bottom: 14px; font-size: 12px; color: var(--text-muted); }
+.agent-trace summary { cursor: pointer; }
+.agent-trace ol { margin: 8px 0 0 18px; line-height: 1.7; }
+
+.agent-hint { font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
+.agent-action {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer;
+}
+.agent-action.checked { border-color: var(--border-bright); }
+.agent-action input[type=checkbox] { margin-top: 4px; accent-color: var(--accent); }
+.agent-action-body { flex: 1; min-width: 0; }
+.agent-action-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.agent-name { font-weight: 600; font-size: 14px; }
+.agent-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.03em;
+}
+.agent-badge.SHORTLISTED { background: rgba(74,222,128,0.15); color: var(--accent3); }
+.agent-badge.REJECTED    { background: rgba(244,63,94,0.15);  color: #fb7185; }
+.agent-badge.PENDING     { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+.agent-badge.NOTE        { background: rgba(251,191,36,0.15); color: var(--gold); }
+.agent-reason { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; word-break: break-word; }
+.agent-score { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+.agent-score-bar { flex: 1; height: 5px; background: var(--text-dim); border-radius: 99px; overflow: hidden; }
+.agent-score-fill { height: 100%; background: var(--accent); border-radius: 99px; }
