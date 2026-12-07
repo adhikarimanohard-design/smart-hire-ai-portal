@@ -1,6 +1,7 @@
 // frontend/src/App.jsx
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './index.css';
+import AgentPanel from './AgentPanel.jsx';
 
 /* ================================
    CONFIG
@@ -130,6 +131,9 @@ export default function App() {
   const [applicants, setApplicants] = useState([]);
   const [applicantsLoading, setApplicantsLoading] = useState(false);
 
+  const [agentModalOpen, setAgentModalOpen] = useState(false);
+  const [agentJob, setAgentJob] = useState(null);
+
   const isRecruiter = currentUser?.role === 'recruiter';
 
   /* ================================
@@ -240,9 +244,9 @@ export default function App() {
   ================================ */
   useEffect(() => {
     document.body.style.overflow =
-      (modalOpen || loginModalOpen || resumeModalOpen || postJobModalOpen || applicantsModalOpen)
+      (modalOpen || loginModalOpen || resumeModalOpen || postJobModalOpen || applicantsModalOpen || agentModalOpen)
         ? 'hidden' : '';
-  }, [modalOpen, loginModalOpen, resumeModalOpen, postJobModalOpen, applicantsModalOpen]);
+  }, [modalOpen, loginModalOpen, resumeModalOpen, postJobModalOpen, applicantsModalOpen, agentModalOpen]);
 
   /* ================================
      AUTH
@@ -1119,6 +1123,12 @@ export default function App() {
                         <button className="view-applicants-btn" onClick={() => openApplicantsModal(job)}>
                           View Applicants
                         </button>
+                        <button
+                          className="agent-btn"
+                          onClick={() => { setAgentJob(job); setAgentModalOpen(true); }}
+                        >
+                          🤖 AI Screen
+                        </button>
                         {job.active ? (
                           <button className="close-job-btn" onClick={() => closeJobListing(job.id)}>
                             Close Listing
@@ -1477,6 +1487,18 @@ export default function App() {
           </div>
         </div>
       </div>
+
+      {/* AI SCREENING AGENT */}
+      {agentModalOpen && agentJob && (
+        <AgentPanel
+          onClose={() => setAgentModalOpen(false)}
+          job={agentJob}
+          apiBase={API_BASE}
+          token={currentUser?.token}
+          showToast={showToast}
+          onApplied={loadRecruiterData}
+        />
+      )}
 
       {/* TOAST */}
       <div className={`toast ${toast.show ? 'show' : ''}`}>{toast.msg}</div>
