@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './index.css';
 import AgentPanel from './AgentPanel.jsx';
+import CareerAgentPanel from './CareerAgentPanel.jsx';
+import { AgentHomeSection, AgentBanner } from './AgentShowcase.jsx';
 
 /* ================================
    CONFIG
@@ -133,6 +135,8 @@ export default function App() {
 
   const [agentModalOpen, setAgentModalOpen] = useState(false);
   const [agentJob, setAgentJob] = useState(null);
+  const [careerOpen, setCareerOpen] = useState(false);
+  const [bannerJobId, setBannerJobId] = useState('');
 
   const isRecruiter = currentUser?.role === 'recruiter';
 
@@ -244,9 +248,9 @@ export default function App() {
   ================================ */
   useEffect(() => {
     document.body.style.overflow =
-      (modalOpen || loginModalOpen || resumeModalOpen || postJobModalOpen || applicantsModalOpen || agentModalOpen)
+      (modalOpen || loginModalOpen || resumeModalOpen || postJobModalOpen || applicantsModalOpen || agentModalOpen || careerOpen)
         ? 'hidden' : '';
-  }, [modalOpen, loginModalOpen, resumeModalOpen, postJobModalOpen, applicantsModalOpen, agentModalOpen]);
+  }, [modalOpen, loginModalOpen, resumeModalOpen, postJobModalOpen, applicantsModalOpen, agentModalOpen, careerOpen]);
 
   /* ================================
      AUTH
@@ -520,6 +524,23 @@ export default function App() {
   /* ================================
      JOB MODAL
   ================================ */
+  function openCareerJob(jobId) {
+    const job = allJobs.find((j) => j.id === jobId);
+    if (!job) { showToast('That job is no longer available'); return; }
+    setCareerOpen(false);
+    openModal(job);
+  }
+  function launchBannerAgent() {
+    const job = recruiterJobs.find((j) => j.id === bannerJobId) || recruiterJobs[0];
+    if (!job) return;
+    setAgentJob(job);
+    setAgentModalOpen(true);
+  }
+  function scrollToAgents() {
+    const el = document.getElementById('ai-agents');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function openModal(job) {
     setCurrentJob(job);
     setModalOpen(true);
@@ -758,6 +779,9 @@ export default function App() {
                 <p className="hero-sub fade-up delay-2">
                   85% accurate AI matching connects candidates with jobs, and recruiters with talent. 10,000+ opportunities updated in real-time.
                 </p>
+                <button className="agent-hero-cta fade-up delay-2" onClick={scrollToAgents}>
+                  🤖 Meet the AI Agents ↓
+                </button>
 
                 <div className="stats-row fade-up delay-3">
                   <div className="stat-pill">
@@ -790,6 +814,11 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              <AgentHomeSection
+                onCandidate={() => openSignIn('candidate')}
+                onRecruiter={() => openSignIn('recruiter')}
+              />
 
               <div className="role-toggle fade-up delay-4">
                 <button
@@ -903,6 +932,14 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              <AgentBanner
+                icon="🧭"
+                title="AI Career Agent"
+                desc="Let an AI agent scan every open job against your profile, rank your best fits, show your skill gaps and draft cover letters."
+                cta="🤖 Launch agent"
+                onLaunch={() => setCareerOpen(true)}
+              />
 
               <div className="section-header">
                 <div className="section-title">Open Positions</div>
@@ -1028,6 +1065,29 @@ export default function App() {
                   <span>➕</span><span>Post a Job</span>
                 </button>
               </div>
+
+              <AgentBanner
+                icon="🤖"
+                title="AI Screening Agent"
+                desc={recruiterJobs.length === 0
+                  ? 'Post a job first. The agent will then read every applicant and resume and propose who to shortlist.'
+                  : 'Pick a job. The agent reads every applicant and PDF resume, then proposes who to shortlist, hold or reject. You approve everything.'}
+                cta="🤖 Launch agent"
+                onLaunch={launchBannerAgent}
+                disabled={recruiterJobs.length === 0}
+              >
+                {recruiterJobs.length > 0 && (
+                  <select
+                    className="agent-banner-select"
+                    value={bannerJobId || recruiterJobs[0].id}
+                    onChange={(e) => setBannerJobId(e.target.value)}
+                  >
+                    {recruiterJobs.map((j) => (
+                      <option key={j.id} value={j.id}>{j.title}</option>
+                    ))}
+                  </select>
+                )}
+              </AgentBanner>
 
               <div className="dash-stats-grid fade-up delay-1">
                 <div className="dash-stat-card">
@@ -1497,6 +1557,16 @@ export default function App() {
           token={currentUser?.token}
           showToast={showToast}
           onApplied={loadRecruiterData}
+        />
+      )}
+
+      {careerOpen && currentUser && !isRecruiter && (
+        <CareerAgentPanel
+          onClose={() => setCareerOpen(false)}
+          apiBase={API_BASE}
+          token={currentUser?.token}
+          showToast={showToast}
+          onOpenJob={openCareerJob}
         />
       )}
 
