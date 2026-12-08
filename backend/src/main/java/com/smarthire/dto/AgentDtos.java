@@ -42,4 +42,30 @@ public class AgentDtos {
         public int applied;
         public List<String> errors = new ArrayList<>();
     }
+
+    /* ---------------- Candidate "Career Agent" ---------------- */
+
+    /** POST /api/agent/career */
+    public static class CareerRequest {
+        public String goal;           // e.g. "remote Java roles" (optional)
+    }
+
+    public static class JobMatch {
+        public String jobId;
+        public String title;
+        public String company;
+        public String location;
+        public Integer fitScore;                       // 0-100
+        public String why;
+        public List<String> missingSkills = new ArrayList<>();
+        public String tip;                             // how to improve chances
+        public String coverLetter;                     // only for top matches
+        public boolean alreadyApplied;                 // set by the server
+    }
+
+    public static class CareerResponse {
+        public String summary;
+        public List<JobMatch> matches = new ArrayList<>();
+        public List<String> steps = new ArrayList<>();
+    }
 }
