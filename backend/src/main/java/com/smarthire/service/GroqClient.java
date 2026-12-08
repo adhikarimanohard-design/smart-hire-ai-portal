@@ -88,4 +88,55 @@ public class GroqClient {
                     : "AI service error (HTTP " + code + ")");
         }
     }
+
+    /** Callback the agent loop uses to execute a tool the model asked for. */
+    public interface ToolRunner {
+        String run(String toolName, JsonNode args) throws Exception;
+    }
+
+    /**
+     * Generic tool-calling loop: the model picks tools, we run them via {@code runner},
+     * feed results back, and repeat until it stops calling tools. Returns its final text.
+     * Tool errors (including malformed JSON args from small models) go back to the model
+     * as tool results instead of crashing the run.
+     */
+    public String runAgent(String system, String userMessage, ArrayNode tools,
+                           int maxIterations, ToolRunner runner) throws Exception {
+        ArrayNode messages = mapper.createArrayNode();
+        messages.addObject().put("role", "system").put("content", system);
+        messages.addObject().put("role", "user").put("content", userMessage);
+
+        for (int i = 0; i < maxIterations; i++) {
+            JsonNode resp = chat(messages, tools);
+            JsonNode choice = resp.path("choices").path(0);
+            JsonNode msg = choice.path("message");
+            String finish = choice.path("finish_reason").asText("");
+            String text = msg.path("content").asText("");
+            messages.add(msg);
+
+            if ("length".equals(finish)) {
+                return text + "\n(The model ran out of output space.)";
+            }
+            JsonNode toolCalls = msg.path("tool_calls");
+            if (!toolCalls.isArray() || toolCalls.isEmpty()) {
+                return text;
+            }
+            for (JsonNode tc : toolCalls) {
+                String out;
+                try {
+                    String name = tc.path("function").path("name").asText();
+                    String raw = tc.path("function").path("arguments").asText("{}");
+                    JsonNode args = raw.isBlank() ? mapper.createObjectNode() : mapper.readTree(raw);
+                    out = runner.run(name, args);
+                } catch (Exception e) {
+                    out = "Error: " + e.getMessage();
+                }
+                ObjectNode r = messages.addObject();
+                r.put("role", "tool");
+                r.put("tool_call_id", tc.path("id").asText());
+                r.put("content", out);
+            }
+        }
+        return "";
+    }
 }
